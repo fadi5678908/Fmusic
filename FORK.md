@@ -16,3 +16,24 @@ Modifications in this fork:
 - Immersive regular cover sizing (maximum 45% of the former expansion range) with a separate full-screen switch, and Russian display/thermal-setting translations.
 
 Upstream license (GPL-3.0) and credits are kept unchanged.
+
+## Releases and updates
+
+A release is a `v*` tag on this repository (`v1.2.0`, `v1.2.1-beta.1`), pushed after the change is on
+the branch it ships from:
+
+```
+git tag v1.2.0 && git push origin v1.2.0
+```
+
+The `Android` workflow then runs the tests, builds the app (`assembleRelease`), and publishes
+`fmusic-<version>-ARMv8.apk`, `-ARMv7.apk`, `-universal.apk` and `-TV.apk` on the tag's release, with
+that version's `CHANGELOG.md` section as its description. The APKs are signed with the fixed debug key
+in `ci-tools/debug.keystore` (the workflow passes `-PdebugSigned` when the upstream's release-key
+secrets are absent), which is the key every build of this fork carries: each release installs over the
+previous one, over the test builds, without uninstalling or losing data.
+
+The app reads that list itself (`UpdateChecker`: `https://api.github.com` +
+`fadi5678908/Revera`, built from `-PupdateRepo`, default `fadi5678908/Revera`) and offers the newest
+release above its own `versionName`: a stable build takes releases, a `-beta` build takes
+pre-releases. One check an hour at most, so GitHub's unauthenticated limit is never reached.

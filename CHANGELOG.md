@@ -4,6 +4,8 @@ Each release on GitHub shows its section below. The app shows it too when it off
 
 ## Unreleased
 
+- **Updates from this repository**: the app now reads its own releases (this repository's GitHub releases, `fmusic-<version>-ARMv8.apk`) instead of another project's, so a new version is offered inside the app and installs over the last one. This build has to be installed by hand once — its predecessor still looks at the old update source — and from then on updates arrive by themselves (`Settings → About → Check for updates`).
+
 - **Name**: the app is called **fmusic** everywhere it shows — the launcher label, About, the player's version line, notifications, shared images, the diagnostic report, the update note and the APK's own file name (`fmusic-arm64-debug.apk`). The Download folder for visible downloads moves from `Download/Revera` to `Download/fmusic`; the songs already there are moved with it, never left behind. The package id (`app.revera.dev`) is unchanged, so this build installs over the last one.
 
 - **Lossless only on Wi-Fi**: an optional playback switch in Classic and Immersive limits extension streaming to known compressed formats outside Wi-Fi, with Spotify fallback. Cached answers are checked again and the active extension stream is reopened when Wi-Fi disconnects. Local downloads are unaffected.

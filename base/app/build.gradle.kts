@@ -34,8 +34,12 @@ val ABI_NAMES = mapOf("arm64-v8a" to "ARMv8", "armeabi-v7a" to "ARMv7")
  * It is the *file name* the update check looks for in the release list it reads, which is not
  * renamed with the app's label: renaming it would make every update unfindable.
  */
-val APK_NAME = "Revera"
-val projectUrl = "https://revera.caruno.wtf/carunodev/Revera"
+val APK_NAME = "fmusic"
+/** The repository this fork publishes its releases in (the app's own update check reads them). */
+val updateRepo = (findProperty("updateRepo") as String?) ?: "fadi5678908/Revera"
+/** GitHub's API: the release list the update check asks for (unauthenticated, once an hour). */
+val updateApi = (findProperty("updateApi") as String?) ?: "https://api.github.com"
+val projectUrl = "https://github.com/$updateRepo"
 
 android {
     testOptions {
@@ -64,7 +68,8 @@ android {
         // CI release builds pass the tag's version (-PappVersionName / -PappVersionCode).
         versionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 100010
         versionName = version
-        buildConfigField("String", "UPDATE_BASE_URL", "\"${if (automixLab) "" else "https://dl.caruno.wtf:8443"}\"")
+        buildConfigField("String", "UPDATE_BASE_URL", "\"${if (automixLab) "" else updateApi}\"")
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
         buildConfigField("String", "PROJECT_URL", "\"$projectUrl\"")
         buildConfigField("String", "APK_NAME", "\"$APK_NAME\"")
         val badgeServerUrl = (findProperty("badgeServerUrl") as String?) ?: System.getenv("MYSPOTI_BADGE_SERVER_URL") ?: "https://gta.caruno.wtf:8788"
@@ -87,7 +92,11 @@ android {
     val hasReleaseKey = envStore != null || keystorePropertiesFile.exists()
     // A stable release (a version without "-beta", given by CI) is never signed with the debug key:
     // without the release key the build stops. Local builds (no version) and -PoverDev are not stable releases.
-    val stableRelease = !beta && findProperty("overDev") == null
+    // -PdebugSigned: this fork has no release key of its own, and every build of it already carries
+    // the fixed debug key (the one in ci-tools) — so its published releases are signed with that,
+    // and install over the builds already on the phone.
+    val debugSigned = findProperty("debugSigned") != null
+    val stableRelease = !beta && !debugSigned && findProperty("overDev") == null
     if (stableRelease && !hasReleaseKey && gradle.startParameter.taskNames.any { Regex("(assemble|bundle|package|install)Release").containsMatchIn(it) })
         throw GradleException("A stable release needs the release key: set MYSPOTI_KEYSTORE (CI) or add keystore/keystore.properties.")
     signingConfigs {

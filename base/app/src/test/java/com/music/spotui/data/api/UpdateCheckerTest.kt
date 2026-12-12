@@ -6,13 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateCheckerTest {
-    @Test fun forgejoApkUsesDirectHostAndRejectsForeignPaths() {
-        val direct = "https://dl.caruno.wtf:8443"
-        val path = "/carunodev/Revera/releases/download/v1.0.8/Revera-1.0.8-ARMv8.apk"
-        assertEquals(direct + path, UpdateChecker.directAsset("https://revera.caruno.wtf$path", "v1.0.8", direct))
-        assertEquals("", UpdateChecker.directAsset("https://example.org$path", "v1.0.8", direct))
-        assertEquals("", UpdateChecker.directAsset("https://revera.caruno.wtf$path", "v1.0.9", direct))
-        assertEquals("", UpdateChecker.directAsset("https://revera.caruno.wtf${path.replace("/Revera/", "/Other/")}", "v1.0.8", direct))
+    @Test fun aMirroredApkKeepsOnlyThisProjectsPaths() {
+        // The release list points at this fork's own repository; a download link is rewritten onto
+        // another host only when its path is this project's release path, tag and APK name.
+        val mirror = "https://mirror.example.org"
+        val path = "/fadi5678908/Revera/releases/download/v1.2.0/fmusic-1.2.0-ARMv8.apk"
+        assertEquals(mirror + path, UpdateChecker.directAsset("https://github.com$path", "v1.2.0", mirror))
+        assertEquals("", UpdateChecker.directAsset("https://example.org$path", "v1.2.0", mirror))
+        assertEquals("", UpdateChecker.directAsset("https://github.com$path", "v1.2.1", mirror))
+        assertEquals("", UpdateChecker.directAsset("https://github.com${path.replace("/Revera/", "/Other/")}", "v1.2.0", mirror))
+        assertEquals("", UpdateChecker.directAsset("https://github.com${path.replace(".apk", ".txt")}", "v1.2.0", mirror))
     }
     @Test fun numericHotfixIsNewerThanItsBase() {
         assertFalse(UpdateChecker.isNewer("1.0.4", "1.0.4-2"))

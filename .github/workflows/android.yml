@@ -180,6 +180,10 @@ jobs:
         working-directory: .
         run: python3 tools/check_tag.py "$GITHUB_REF_NAME"
 
+      # A fork without the release key of the upstream project: it signs its own releases with the
+      # fixed debug key in ci-tools, which every build of it already carries — so each release
+      # installs over the last one, and over the test builds on the phone. The signing secrets are
+      # used when they exist (the upstream key chain), never required.
       # The release key rotates from the historical debug key through APK Signature Scheme v3.
       # All three files must stay together, otherwise installed builds cannot update.
       - name: Signing material
@@ -191,6 +195,11 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.REVERA_RELEASE_KEY_PASSWORD }}
           SIGNING_LINEAGE: ${{ secrets.REVERA_SIGNING_LINEAGE_BASE64 }}
         run: |
+          if [ -z "$RELEASE_KEYSTORE" ]; then
+            echo "::notice::no release key here: this release is signed with the fork's fixed debug key"
+            echo "DEBUG_SIGNED=-PdebugSigned" >> "$GITHUB_ENV"
+            exit 0
+          fi
           test -n "$DEBUG_KEYSTORE" || { echo "::error::REVERA_DEBUG_KEYSTORE_BASE64 secret missing"; exit 1; }
           test -n "$RELEASE_KEYSTORE" || { echo "::error::REVERA_RELEASE_KEYSTORE_BASE64 secret missing"; exit 1; }
           test -n "$RELEASE_PASSWORD" || { echo "::error::REVERA_RELEASE_KEYSTORE_PASSWORD secret missing"; exit 1; }
@@ -220,12 +229,13 @@ jobs:
             VERSION_CODE="$((MAJOR * 100000 + MINOR * 1000 + PATCH))"
           fi
           # One build, every APK (ABI splits), same versionCode, named by :app:collectApks:
-          # Revera-<version>-ARMv8.apk, -ARMv7.apk, -universal.apk, -TV.apk (betas: Revera-Beta-...).
+          # fmusic-<version>-ARMv8.apk, -ARMv7.apk, -universal.apk, -TV.apk (betas: fmusic-Beta-...).
           # The app's update check picks this phone's one (UpdateChecker.apkAsset).
           ./gradlew assembleRelease :app:collectApks \
             -PappVersionName="$VERSION" \
             -PappVersionCode="$VERSION_CODE" \
-            -PupdateRepo="$GITHUB_REPOSITORY"
+            -PupdateRepo="$GITHUB_REPOSITORY" \
+            $DEBUG_SIGNED
 
       - name: Verify release APKs
         run: |
