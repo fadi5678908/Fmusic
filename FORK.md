@@ -34,6 +34,6 @@ secrets are absent), which is the key every build of this fork carries: each rel
 previous one, over the test builds, without uninstalling or losing data.
 
 The app reads that list itself (`UpdateChecker`: `https://api.github.com` +
-`fadi5678908/Revera`, built from `-PupdateRepo`, default `fadi5678908/Revera`) and offers the newest
+`fadi5678908/fmusic`, built from `-PupdateRepo`, default `fadi5678908/fmusic`) and offers the newest
 release above its own `versionName`: a stable build takes releases, a `-beta` build takes
 pre-releases. One check an hour at most, so GitHub's unauthenticated limit is never reached.

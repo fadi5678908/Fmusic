@@ -6,6 +6,12 @@ Each release on GitHub shows its section below. The app shows it too when it off
 
 - Nothing yet.
 
+## 1.2.1
+
+- **The project's page is fmusic**: the repository moved from `Revera` to `fmusic`
+  (`github.com/fadi5678908/fmusic`), and the update check reads its releases there. The old
+  links still open the same pages.
+
 ## 1.2.0
 
 - **Name**: the app is called **fmusic** everywhere it shows — the launcher label, About, the

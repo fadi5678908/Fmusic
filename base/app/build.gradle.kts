@@ -36,7 +36,7 @@ val ABI_NAMES = mapOf("arm64-v8a" to "ARMv8", "armeabi-v7a" to "ARMv7")
  */
 val APK_NAME = "fmusic"
 /** The repository this fork publishes its releases in (the app's own update check reads them). */
-val updateRepo = (findProperty("updateRepo") as String?) ?: "fadi5678908/Revera"
+val updateRepo = (findProperty("updateRepo") as String?) ?: "fadi5678908/fmusic"
 /** GitHub's API: the release list the update check asks for (unauthenticated, once an hour). */
 val updateApi = (findProperty("updateApi") as String?) ?: "https://api.github.com"
 val projectUrl = "https://github.com/$updateRepo"

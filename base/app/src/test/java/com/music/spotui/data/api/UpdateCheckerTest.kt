@@ -10,7 +10,7 @@ class UpdateCheckerTest {
         // The release list points at this fork's own repository; a download link is rewritten onto
         // another host only when its path is this project's release path, tag and APK name.
         val mirror = "https://mirror.example.org"
-        val path = "/fadi5678908/Revera/releases/download/v1.2.0/fmusic-1.2.0-ARMv8.apk"
+        val path = "/fadi5678908/fmusic/releases/download/v1.2.0/fmusic-1.2.0-ARMv8.apk"
         assertEquals(mirror + path, UpdateChecker.directAsset("https://github.com$path", "v1.2.0", mirror))
         assertEquals("", UpdateChecker.directAsset("https://example.org$path", "v1.2.0", mirror))
         assertEquals("", UpdateChecker.directAsset("https://github.com$path", "v1.2.1", mirror))
