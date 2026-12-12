@@ -33,7 +33,8 @@ in `ci-tools/debug.keystore` (the workflow passes `-PdebugSigned` when the upstr
 secrets are absent), which is the key every build of this fork carries: each release installs over the
 previous one, over the test builds, without uninstalling or losing data.
 
-The app reads that list itself (`UpdateChecker`: `https://api.github.com` +
-`fadi5678908/fmusic`, built from `-PupdateRepo`, default `fadi5678908/fmusic`) and offers the newest
-release above its own `versionName`: a stable build takes releases, a `-beta` build takes
-pre-releases. One check an hour at most, so GitHub's unauthenticated limit is never reached.
+The app reads that list itself, from `https://api.github.com` and the repository the build was made
+in (`-PupdateRepo="$GITHUB_REPOSITORY"` — a rename of the repository needs no change here; local
+builds default to `fadi5678908/Revera`), and offers the newest release above its own `versionName`: a
+stable build takes releases, a `-beta` build takes pre-releases. One check an hour at most, so
+GitHub's unauthenticated limit is never reached.
